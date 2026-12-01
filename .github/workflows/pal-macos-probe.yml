@@ -1,0 +1,28 @@
+name: PAL macOS directory sync probe
+
+on:
+  push:
+    branches: [pal-macos-dirsync-probe]
+  workflow_dispatch:
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Machine
+        run: |
+          sw_vers
+          uname -m
+          python3 --version
+          diskutil info / | grep -E "File System Personality|Device Node"
+      - name: SMB share on localhost (best effort)
+        continue-on-error: true
+        run: bash pal-probe/smb-setup.sh
+      - name: Probe librvnpal 62003 vs 62004
+        run: python3 -u pal-probe/probe.py
