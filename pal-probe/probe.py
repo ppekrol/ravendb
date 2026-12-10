@@ -163,10 +163,10 @@ def main():
     for label, path in volumes:
         row = {'volume': label, 'path': path, 'fs': fs_type(path), 'raw': raw_checks(path)}
         timing = label.startswith('APFS (boot')
-        row['pal'] = {v: run_pal(v, path) for v in ('62003', '62004')}
+        row['pal'] = {v: run_pal(v, path) for v in ('62003', '62004', '62006')}
         if timing:
             # two runs of each, interleaved, so drift does not favour one version
-            row['timing'] = [run_pal(v, path, timing=True) for v in ('62003', '62004', '62004', '62003')]
+            row['timing'] = [run_pal(v, path, timing=True) for v in ('62004', '62006', '62006', '62004')]
         results.append(row)
 
     print('RESULT_JSON ' + json.dumps({'arch': ARCH, 'macos': platform.mac_ver()[0], 'results': results}))
